@@ -1,0 +1,276 @@
+{
+	"info": {
+		"_postman_id": "fca4d1f7-27da-4f02-bb32-015ad06e7ebc",
+		"name": "Vercel Log Drains",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12814783"
+	},
+	"item": [
+		{
+			"name": "Logs",
+			"item": [
+				{
+					"name": "json",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n  {\r\n    \"id\": \"1573817187330377061717300000\",\r\n    \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\",\r\n    \"source\": \"build\",\r\n    \"host\": \"my-app-abc123.vercel.app\",\r\n    \"timestamp\": 1573817187330,\r\n    \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\",\r\n    \"level\": \"info\",\r\n    \"message\": \"Build completed successfully\",\r\n    \"buildId\": \"bld_cotnkcr76\",\r\n    \"type\": \"stdout\",\r\n    \"projectName\": \"my-app\"\r\n  },\r\n  {\r\n    \"id\": \"1573817250283254651097202070\",\r\n    \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\",\r\n    \"source\": \"lambda\",\r\n    \"host\": \"my-app-abc123.vercel.app\",\r\n    \"timestamp\": 1573817250283,\r\n    \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\",\r\n    \"level\": \"info\",\r\n    \"message\": \"API request processed\",\r\n    \"entrypoint\": \"api/index.js\",\r\n    \"requestId\": \"643af4e3-975a-4cc7-9e7a-1eda11539d90\",\r\n    \"statusCode\": 200,\r\n    \"path\": \"/api/users\",\r\n    \"executionRegion\": \"sfo1\",\r\n    \"environment\": \"production\",\r\n    \"traceId\": \"1b02cd14bb8642fd092bc23f54c7ffcd\",\r\n    \"spanId\": \"f24e8631bd11faa7\",\r\n    \"trace.id\": \"1b02cd14bb8642fd092bc23f54c7ffcd\",\r\n    \"span.id\": \"f24e8631bd11faa7\",\r\n    \"proxy\": {\r\n      \"timestamp\": 1573817250172,\r\n      \"method\": \"GET\",\r\n      \"host\": \"my-app.vercel.app\",\r\n      \"path\": \"/api/users?page=1\",\r\n      \"userAgent\": [\"Mozilla/5.0...\"],\r\n      \"referer\": \"https://my-app.vercel.app\",\r\n      \"region\": \"sfo1\",\r\n      \"statusCode\": 200,\r\n      \"clientIp\": \"120.75.16.101\",\r\n      \"scheme\": \"https\",\r\n      \"vercelCache\": \"MISS\"\r\n    }\r\n  }\r\n]\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/logs",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"logs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ndjson",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"1573817187330377061717300000\", \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\", \"source\": \"build\", \"host\": \"my-app-abc123.vercel.app\", \"timestamp\": 1573817187330, \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\", \"level\": \"info\", \"message\": \"Build completed successfully\", \"buildId\": \"bld_cotnkcr76\", \"type\": \"stdout\", \"projectName\": \"my-app\"}\r\n{\"id\": \"1573817250283254651097202070\", \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\", \"source\": \"lambda\", \"host\": \"my-app-abc123.vercel.app\", \"timestamp\": 1573817250283, \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\", \"level\": \"info\", \"message\": \"API request processed\", \"entrypoint\": \"api/index.js\", \"requestId\": \"643af4e3-975a-4cc7-9e7a-1eda11539d90\", \"statusCode\": 200, \"path\": \"/api/users\", \"executionRegion\": \"sfo1\", \"environment\": \"production\", \"traceId\": \"1b02cd14bb8642fd092bc23f54c7ffcd\", \"spanId\": \"f24e8631bd11faa7\", \"trace.id\": \"1b02cd14bb8642fd092bc23f54c7ffcd\", \"span.id\": \"f24e8631bd11faa7\", \"proxy\": { \"timestamp\": 1573817250172, \"method\": \"GET\", \"host\": \"my-app.vercel.app\", \"path\": \"/api/users?page=1\", \"userAgent\": [\"Mozilla/5.0...\"], \"referer\": \"https://my-app.vercel.app\", \"region\": \"sfo1\", \"statusCode\": 200, \"clientIp\": \"120.75.16.101\", \"scheme\": \"https\", \"vercelCache\": \"MISS\" } }",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/logs",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"logs"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Traces",
+			"item": [
+				{
+					"name": "json",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"resourceSpans\": [\r\n    {\r\n      \"resource\": {\r\n        \"attributes\": [\r\n          {\r\n            \"key\": \"service.name\",\r\n            \"value\": { \"stringValue\": \"vercel-function\" }\r\n          }\r\n        ]\r\n      },\r\n      \"scopeSpans\": [\r\n        {\r\n          \"scope\": { \"name\": \"vercel\" },\r\n          \"spans\": [\r\n            {\r\n              \"traceId\": \"7bba9f33312b3dbb8b2c2c62bb7abe2d\",\r\n              \"spanId\": \"086e83747d0e381e\",\r\n              \"name\": \"GET /api/users\",\r\n              \"kind\": \"server\",\r\n              \"startTimeUnixNano\": \"1694723400000000000\",\r\n              \"endTimeUnixNano\": \"1694723400150000000\"\r\n            }\r\n          ]\r\n        }\r\n      ]\r\n    }\r\n  ]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/traces",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"traces"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ndjson",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"1573817187330377061717300000\", \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\", \"source\": \"build\", \"host\": \"my-app-abc123.vercel.app\", \"timestamp\": 1573817187330, \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\", \"level\": \"info\", \"message\": \"Build completed successfully\", \"buildId\": \"bld_cotnkcr76\", \"type\": \"stdout\", \"projectName\": \"my-app\"}\r\n{\"id\": \"1573817250283254651097202070\", \"deploymentId\": \"dpl_233NRGRjVZX1caZrXWtz5g1TAksD\", \"source\": \"lambda\", \"host\": \"my-app-abc123.vercel.app\", \"timestamp\": 1573817250283, \"projectId\": \"gdufoJxB6b9b1fEqr1jUtFkyavUU\", \"level\": \"info\", \"message\": \"API request processed\", \"entrypoint\": \"api/index.js\", \"requestId\": \"643af4e3-975a-4cc7-9e7a-1eda11539d90\", \"statusCode\": 200, \"path\": \"/api/users\", \"executionRegion\": \"sfo1\", \"environment\": \"production\", \"traceId\": \"1b02cd14bb8642fd092bc23f54c7ffcd\", \"spanId\": \"f24e8631bd11faa7\", \"trace.id\": \"1b02cd14bb8642fd092bc23f54c7ffcd\", \"span.id\": \"f24e8631bd11faa7\", \"proxy\": { \"timestamp\": 1573817250172, \"method\": \"GET\", \"host\": \"my-app.vercel.app\", \"path\": \"/api/users?page=1\", \"userAgent\": [\"Mozilla/5.0...\"], \"referer\": \"https://my-app.vercel.app\", \"region\": \"sfo1\", \"statusCode\": 200, \"clientIp\": \"120.75.16.101\", \"scheme\": \"https\", \"vercelCache\": \"MISS\" } }",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/logs",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"logs"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Speed Insights",
+			"item": [
+				{
+					"name": "json",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n  {\r\n    \"schema\": \"vercel.speed_insights.v1\",\r\n    \"timestamp\": \"2023-09-14T15:30:00.000Z\",\r\n    \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\r\n    \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\r\n    \"deviceId\": 12345,\r\n    \"metricType\": \"CLS\",\r\n    \"value\": 0.1,\r\n    \"origin\": \"https://example.com\",\r\n    \"path\": \"/dashboard\"\r\n  },\r\n  {\r\n    \"schema\": \"vercel.speed_insights.v1\",\r\n    \"timestamp\": \"2023-09-14T15:30:05.000Z\",\r\n    \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\r\n    \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\r\n    \"deviceId\": 67890,\r\n    \"metricType\": \"LCP\",\r\n    \"value\": 2.5,\r\n    \"origin\": \"https://example.com\",\r\n    \"path\": \"/home\"\r\n  }\r\n]\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/speed-insights",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"speed-insights"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ndjson",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"schema\": \"vercel.speed_insights.v1\",\"timestamp\": \"2023-09-14T15:30:00.000Z\",\"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\"deviceId\": 12345,\"metricType\": \"CLS\",\"value\": 0.1,\"origin\": \"https://example.com\",\"path\": \"/dashboard\"}\r\n{\"schema\": \"vercel.speed_insights.v1\",\"timestamp\": \"2023-09-14T15:30:05.000Z\",\"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\"deviceId\": 67890,\"metricType\": \"LCP\",\"value\": 2.5,\"origin\": \"https://example.com\",\"path\": \"/home\"}",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/speed-insights",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"speed-insights"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Web Analytics",
+			"item": [
+				{
+					"name": "json",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n  {\r\n    \"schema\": \"vercel.analytics.v1\",\r\n    \"eventType\": \"pageview\",\r\n    \"timestamp\": 1694723400000,\r\n    \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\r\n    \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\r\n    \"dataSourceName\": \"web-analytics\",\r\n    \"sessionId\": 12345,\r\n    \"deviceId\": 67890,\r\n    \"origin\": \"https://example.com\",\r\n    \"path\": \"/dashboard\"\r\n  },\r\n  {\r\n    \"schema\": \"vercel.analytics.v1\",\r\n    \"eventType\": \"event\",\r\n    \"eventName\": \"button_click\",\r\n    \"eventData\": \"{\\\"button\\\": \\\"signup\\\"}\",\r\n    \"timestamp\": 1694723405000,\r\n    \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\",\r\n    \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\",\r\n    \"dataSourceName\": \"web-analytics\",\r\n    \"sessionId\": 12345,\r\n    \"deviceId\": 67890,\r\n    \"origin\": \"https://example.com\",\r\n    \"path\": \"/signup\"\r\n  }\r\n]\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/web-analytics",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"web-analytics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ndjson",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"schema\": \"vercel.analytics.v1\", \"eventType\": \"pageview\", \"timestamp\": 1694723400000, \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\", \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\", \"dataSourceName\": \"web-analytics\", \"sessionId\": 12345, \"deviceId\": 67890, \"origin\": \"https://example.com\", \"path\": \"/dashboard\"}\r\n{\"schema\": \"vercel.analytics.v1\", \"eventType\": \"event\", \"eventName\": \"button_click\", \"eventData\": \"{\\\"button\\\": \\\"signup\\\"}\", \"timestamp\": 1694723400000, \"projectId\": \"Qmc52npNy86S8VV4Mt8a8dP1LEkRNbgosW3pBCQytkcgf2\", \"ownerId\": \"team_nLlpyC6REAqxydlFKbrMDlud\", \"dataSourceName\": \"web-analytics\", \"sessionId\": 12345, \"deviceId\": 67890, \"origin\": \"https://example.com\", \"path\": \"/dashboard\"}",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/api/web-analytics",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"web-analytics"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "url",
+			"value": ""
+		}
+	]
+}

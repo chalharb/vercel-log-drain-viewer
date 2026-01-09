@@ -1,0 +1,49 @@
+syntax = "proto3";
+package vercel.traces.example;
+
+// Minimal OTLP-like schema tailored to the traces.json example.
+// Note: For production, prefer official OTLP protos from OpenTelemetry.
+
+message TracesPayload {
+  repeated ResourceSpans resourceSpans = 1;
+}
+
+message ResourceSpans {
+  Resource resource = 1;
+  repeated ScopeSpans scopeSpans = 2;
+}
+
+message Resource {
+  repeated Attribute attributes = 1;
+}
+
+message Attribute {
+  string key = 1;
+  oneof value {
+    string stringValue = 2;
+    bool boolValue = 3;
+    int64 intValue = 4;
+    double doubleValue = 5;
+    bytes bytesValue = 6;
+  }
+}
+
+message ScopeSpans {
+  Scope scope = 1;
+  repeated Span spans = 2;
+}
+
+message Scope {
+  string name = 1;
+  string version = 2; // optional in JSON; leave empty when absent
+}
+
+message Span {
+  string traceId = 1;
+  string spanId = 2;
+  string name = 3;
+  string kind = 4; // server, client, etc.
+  string startTimeUnixNano = 5; // use string to match JSON
+  string endTimeUnixNano = 6;   // use string to match JSON
+  // Minimal example: add more fields (attributes, events, links, status) as needed
+}
