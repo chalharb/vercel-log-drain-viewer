@@ -204,39 +204,37 @@ export default function Home() {
           </div>
         </header>
 
-        <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-2 h-2 rounded-full ${
-                connected ? "bg-green-500" : "bg-red-500"
-              }`}
-            />
-            <span>{connected ? "Connected" : "Disconnected"}</span>
+        {/* Filters Section */}
+        <div className="flex flex-col gap-3 text-sm mb-4">
+          {/* First row: Status, Count, Demo */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <div
+                className={`w-2 h-2 rounded-full ${
+                  connected ? "bg-green-500" : "bg-red-500"
+                }`}
+              />
+              <span>{connected ? "Connected" : "Disconnected"}</span>
+            </div>
+            <span className="text-muted-foreground">
+              Showing {filteredAndSortedEvents.length} of {events.length}
+            </span>
+            <div className="ml-auto">
+              <DemoButton />
+            </div>
           </div>
-          <span className="text-muted-foreground">
-            Showing {filteredAndSortedEvents.length} of {events.length}
-          </span>
-          {error && <span className="text-yellow-500">{error}</span>}
 
-          <div className="flex items-center gap-2 ml-auto">
-            {/* Demo Button */}
-            <DemoButton />
-            {/* Reset Button */}
-            {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
-                <RotateCcw className="w-4 h-4" />
-                Reset
-              </Button>
-            )}
+          {/* Second row: Search, Filter, Sort, Reset */}
+          <div className="flex flex-wrap items-center gap-2">
             {/* Search Input */}
-            <div className="relative">
+            <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-8 h-8 w-40 sm:w-56"
+                className="pl-8 pr-8 h-8 w-full"
               />
               {searchQuery && (
                 <button
@@ -304,10 +302,19 @@ export default function Home() {
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Reset Button */}
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                <RotateCcw className="w-4 h-4" />
+                Reset
+              </Button>
+            )}
           </div>
         </div>
 
         <main className="space-y-2">
+          {error && <span className="text-yellow-500">{error}</span>}
           {events.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <p>No events received yet.</p>

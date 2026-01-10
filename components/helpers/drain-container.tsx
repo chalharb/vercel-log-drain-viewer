@@ -41,10 +41,10 @@ export function DrainContainer({
             isOpen ? "rotate-90" : ""
           }`}
         />
-        <span className="font-semibold">{title}</span>
+        <span className="font-semibold truncate">{title}</span>
         <div className="flex gap-1.5 ml-auto items-center">
           {badges}
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-muted-foreground truncate">
             {formatTimestamp(receivedAt)}
           </span>
         </div>
