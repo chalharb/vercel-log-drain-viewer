@@ -210,7 +210,7 @@ export default function Home() {
     <>
       <div className="min-h-screen 2xl:max-w-3/4 mx-auto p-4">
         <header className="mb-6 flex flex-row justify-between">
-          <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
+          <h1 className="scroll-m-20 text-2xl md:text-4xl font-extrabold tracking-tight text-balance">
             Vercel Log Drain Viewer
           </h1>
           <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export default function Home() {
           {/* Second row: Search, Filter, Sort, Reset */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Search Input */}
-            <div className="relative flex-1 min-w-[200px]">
+            <div className="relative flex-1 min-w-[100px]">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="text"
