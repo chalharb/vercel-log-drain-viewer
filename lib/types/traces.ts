@@ -41,8 +41,8 @@ export const AttributeSchema = z.object({
  * Vercel adds vercel.project_id and vercel.deployment_id
  */
 export const ResourceSchema = z.object({
-  attributes: z.array(AttributeSchema).optional(),
-  droppedAttributesCount: z.number().optional(),
+  attributes: z.array(AttributeSchema).optional().nullable(),
+  droppedAttributesCount: z.number().optional().nullable(),
 });
 
 /**
@@ -71,8 +71,8 @@ export const SpanKindSchema = z.union([
 export const SpanEventSchema = z.object({
   timeUnixNano: z.union([z.string(), z.number()]),
   name: z.string(),
-  attributes: z.array(AttributeSchema).optional(),
-  droppedAttributesCount: z.number().optional(),
+  attributes: z.array(AttributeSchema).optional().nullable(),
+  droppedAttributesCount: z.number().optional().nullable(),
 });
 
 /**
@@ -81,10 +81,10 @@ export const SpanEventSchema = z.object({
 export const SpanLinkSchema = z.object({
   traceId: z.string(),
   spanId: z.string(),
-  attributes: z.array(AttributeSchema).optional(),
-  traceState: z.string().optional(),
-  droppedAttributesCount: z.number().optional(),
-  flags: z.number().optional(),
+  attributes: z.array(AttributeSchema).optional().nullable(),
+  traceState: z.string().optional().nullable(),
+  droppedAttributesCount: z.number().optional().nullable(),
+  flags: z.number().optional().nullable(),
 });
 
 /**
@@ -111,20 +111,20 @@ export const SpanStatusSchema = z.object({
 export const SpanSchema = z.object({
   traceId: z.string(),
   spanId: z.string(),
-  parentSpanId: z.string().optional(),
+  parentSpanId: z.string().optional().nullable(),
   name: z.string(),
-  kind: SpanKindSchema.optional(),
+  kind: SpanKindSchema.optional().nullable(),
   startTimeUnixNano: z.union([z.string(), z.number()]),
   endTimeUnixNano: z.union([z.string(), z.number()]),
-  attributes: z.array(AttributeSchema).optional(),
-  events: z.array(SpanEventSchema).optional(),
-  links: z.array(SpanLinkSchema).optional(),
-  status: SpanStatusSchema.optional(),
-  traceState: z.string().optional(),
-  droppedAttributesCount: z.number().optional(),
-  droppedEventsCount: z.number().optional(),
-  droppedLinksCount: z.number().optional(),
-  flags: z.number().optional(),
+  attributes: z.array(AttributeSchema).optional().nullable(),
+  events: z.array(SpanEventSchema).optional().nullable(),
+  links: z.array(SpanLinkSchema).optional().nullable(),
+  status: SpanStatusSchema.optional().nullable(),
+  traceState: z.string().optional().nullable(),
+  droppedAttributesCount: z.number().optional().nullable(),
+  droppedEventsCount: z.number().optional().nullable(),
+  droppedLinksCount: z.number().optional().nullable(),
+  flags: z.number().optional().nullable(),
 });
 
 /**
@@ -132,27 +132,27 @@ export const SpanSchema = z.object({
  */
 export const ScopeSchema = z.object({
   name: z.string(),
-  version: z.string().optional(),
-  attributes: z.array(AttributeSchema).optional(),
-  droppedAttributesCount: z.number().optional(),
+  version: z.string().optional().nullable(),
+  attributes: z.array(AttributeSchema).optional().nullable(),
+  droppedAttributesCount: z.number().optional().nullable(),
 });
 
 /**
  * Scope Spans container
  */
 export const ScopeSpansSchema = z.object({
-  scope: ScopeSchema.optional(),
+  scope: ScopeSchema.optional().nullable(),
   spans: z.array(SpanSchema),
-  schemaUrl: z.string().optional(),
+  schemaUrl: z.string().optional().nullable(),
 });
 
 /**
  * Resource Spans container
  */
 export const ResourceSpansSchema = z.object({
-  resource: ResourceSchema.optional(),
+  resource: ResourceSchema.optional().nullable(),
   scopeSpans: z.array(ScopeSpansSchema),
-  schemaUrl: z.string().optional(),
+  schemaUrl: z.string().optional().nullable(),
 });
 
 /**

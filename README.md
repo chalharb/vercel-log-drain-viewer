@@ -1,36 +1,154 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vercel Log Drain Viewer
+
+A real-time viewer for Vercel Log Drains. Receive and display logs, traces, web analytics, and speed insights from your Vercel deployments via Server-Sent Events (SSE).
+
+## Features
+
+- **Real-time streaming** - Events appear instantly via SSE
+- **Multiple drain types** - Logs, traces, web analytics, and speed insights
+- **Format support** - JSON, NDJSON, and Protobuf (for traces)
+- **Filtering** - Filter by event type, search across all data
+- **Sorting** - View newest or oldest first
+- **Collapsible entries** - Clean UI with expandable details
 
 ## Getting Started
 
-First, run the development server:
+### Installation
+
+```bash
+npm install
+```
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the dashboard.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## API Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+| Endpoint                          | Formats        | Description            |
+| --------------------------------- | -------------- | ---------------------- |
+| `POST /api/drains/logs`           | JSON, NDJSON   | Build and runtime logs |
+| `POST /api/drains/traces`         | JSON, Protobuf | OpenTelemetry traces   |
+| `POST /api/drains/analytics`      | JSON, NDJSON   | Web analytics events   |
+| `POST /api/drains/speed-insights` | JSON, NDJSON   | Speed insights metrics |
+| `GET /api/sse`                    | SSE            | Real-time event stream |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Authentication
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+In production, requests are authenticated using a custom token header.
 
-## Deploy on Vercel
+1. Set the `DRAIN_TOKEN` environment variable:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   DRAIN_TOKEN=your-secret-token-here
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Include the token in requests:
+   ```bash
+   curl -X POST http://localhost:3000/api/drains/logs \
+     -H "Content-Type: application/json" \
+     -H "x-drain-token: your-secret-token" \
+     -d @data.json
+   ```
+
+In development mode (`NODE_ENV=development`), authentication is automatically skipped.
+
+## Local Testing
+
+### Using the Postman Collection
+
+A Postman collection is included at `lib/examples/postman.json` with pre-configured requests for testing.
+
+1. Import the collection into Postman
+2. Set the `url` variable to `http://localhost:3000`
+3. Run any of the example requests
+
+The collection includes:
+
+- **Logs Drain Events** - JSON and NDJSON
+- **Web Analytics Drains Events** - JSON and NDJSON
+- **Speed Insights Drain Events** - JSON and NDJSON
+- **Trace Drain Events** - JSON and PROTOBUF
+
+### Using cURL
+
+Test with the example JSON files in `lib/examples/json/`:
+
+```bash
+# Logs
+curl -X POST http://localhost:3000/api/drains/logs \
+  -H "Content-Type: application/json" \
+  -d @lib/examples/json/logs.json
+
+# Traces (JSON)
+curl -X POST http://localhost:3000/api/drains/traces \
+  -H "Content-Type: application/json" \
+  -d @lib/examples/json/traces.json
+
+# Traces (Protobuf)
+curl -X POST http://localhost:3000/api/drains/traces \
+  -H "Content-Type: application/x-protobuf" \
+  --data-binary @lib/examples/proto/traces.bin
+
+# Web Analytics
+curl -X POST http://localhost:3000/api/drains/analytics \
+  -H "Content-Type: application/json" \
+  -d @lib/examples/json/web-analytics.json
+
+# Speed Insights
+curl -X POST http://localhost:3000/api/drains/speed-insights \
+  -H "Content-Type: application/json" \
+  -d @lib/examples/json/speed-insights.json
+```
+
+Test NDJSON format:
+
+```bash
+curl -X POST http://localhost:3000/api/drains/logs \
+  -H "Content-Type: application/x-ndjson" \
+  -d @lib/examples/ndjson/logs.ndjson
+```
+
+### Watching the SSE Stream
+
+Open a separate terminal to watch events as they arrive:
+
+```bash
+curl -N http://localhost:3000/api/sse
+```
+
+## Project Structure
+
+```
+app/
+  api/
+    drains/          # Drain endpoints (logs, traces, analytics, speed-insights)
+    sse/             # SSE streaming endpoint
+  page.tsx           # Main dashboard UI
+components/
+  drains/            # Event display components
+  ui/                # Reusable UI components
+lib/
+  api/               # Event bus, drain handler, auth
+  examples/          # Test data (JSON, NDJSON, Protobuf, Postman)
+  types/             # Zod schemas for each drain type
+```
+
+## Environment Variables
+
+| Variable      | Required   | Description                             |
+| ------------- | ---------- | --------------------------------------- |
+| `DRAIN_TOKEN` | Production | Authentication token for drain requests |
+
+See `.env.example` for reference.

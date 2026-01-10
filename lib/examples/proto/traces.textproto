@@ -1,19 +1,33 @@
-resourceSpans: {
-  resource: {
-    attributes: {
+# Text representation of the example trace protobuf
+# Message type: opentelemetry.proto.collector.trace.v1.ExportTraceServiceRequest
+#
+# Generated binary file: traces.bin (117 bytes)
+#
+# To test with curl:
+#   curl -X POST http://localhost:3000/api/drains/traces \
+#     -H "Content-Type: application/x-protobuf" \
+#     --data-binary @lib/examples/proto/traces.bin
+
+resource_spans {
+  resource {
+    attributes {
       key: "service.name"
-      stringValue: "vercel-function"
+      value {
+        string_value: "vercel-function"
+      }
     }
   }
-  scopeSpans: {
-    scope: { name: "vercel" }
-    spans: {
-      traceId: "7bba9f33312b3dbb8b2c2c62bb7abe2d"
-      spanId: "086e83747d0e381e"
+  scope_spans {
+    scope {
+      name: "vercel"
+    }
+    spans {
+      trace_id: "7bba9f33312b3dbb8b2c2c62bb7abe2d"
+      span_id: "086e83747d0e381e"
       name: "GET /api/users"
-      kind: "server"
-      startTimeUnixNano: "1694723400000000000"
-      endTimeUnixNano: "1694723400150000000"
+      kind: SPAN_KIND_SERVER
+      start_time_unix_nano: 1694723400000000000
+      end_time_unix_nano: 1694723400150000000
     }
   }
 }

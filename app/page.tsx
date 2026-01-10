@@ -1,10 +1,45 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import {
+  Filter,
+  ArrowUpDown,
+  ChevronDown,
+  Search,
+  X,
+  RotateCcw,
+} from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LogEntry } from "@/components/drains/log-entry";
+import { Trace } from "@/components/drains/trace";
+import { WebAnalytics } from "@/components/drains/web-analytics";
+import { SpeedInsight } from "@/components/drains/speed-insight";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import type { LogDrainEntry } from "@/lib/types/logs";
+import type { Traces } from "@/lib/types/traces";
+import type { WebAnalyticsEvent } from "@/lib/types/web-analytics";
+import type { SpeedInsightsMetric } from "@/lib/types/speed-insights";
+
+type DrainEventType =
+  | "vercel-log"
+  | "vercel-trace"
+  | "vercel-analytics"
+  | "vercel-speed";
 
 interface DrainEvent {
-  type: "vercel-log" | "vercel-trace" | "vercel-analytics" | "vercel-speed";
-  data: unknown;
+  type: DrainEventType;
+  data: LogDrainEntry[] | Traces | WebAnalyticsEvent[] | SpeedInsightsMetric[];
 }
 
 interface EventWithId extends DrainEvent {
@@ -12,10 +47,27 @@ interface EventWithId extends DrainEvent {
   receivedAt: number;
 }
 
+type SortOrder = "newest" | "oldest";
+
+const EVENT_TYPE_LABELS: Record<DrainEventType, string> = {
+  "vercel-log": "Logs",
+  "vercel-trace": "Traces",
+  "vercel-analytics": "Analytics",
+  "vercel-speed": "Speed Insights",
+};
+
 export default function Home() {
   const [events, setEvents] = useState<EventWithId[]>([]);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Record<DrainEventType, boolean>>({
+    "vercel-log": true,
+    "vercel-trace": true,
+    "vercel-analytics": true,
+    "vercel-speed": true,
+  });
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     let mounted = true;
@@ -37,14 +89,13 @@ export default function Home() {
           id: crypto.randomUUID(),
           receivedAt: Date.now(),
         };
-        setEvents((prev) => [eventWithId, ...prev].slice(0, 100)); // Keep last 100 events
+        setEvents((prev) => [eventWithId, ...prev].slice(0, 100));
       } catch (e) {
         console.error("Failed to parse SSE event:", e);
       }
     });
 
     eventSource.onerror = () => {
-      // Only show error if component is still mounted (ignore page unload interruptions)
       if (mounted && eventSource.readyState !== EventSource.CONNECTING) {
         setConnected(false);
         setError("Connection lost. Reconnecting...");
@@ -57,41 +108,90 @@ export default function Home() {
     };
   }, []);
 
-  const getEventColor = (type: DrainEvent["type"]) => {
-    switch (type) {
-      case "vercel-log":
-        return "border-blue-500 bg-blue-500/10";
-      case "vercel-trace":
-        return "border-purple-500 bg-purple-500/10";
-      case "vercel-analytics":
-        return "border-green-500 bg-green-500/10";
-      case "vercel-speed":
-        return "border-orange-500 bg-orange-500/10";
-      default:
-        return "border-gray-500 bg-gray-500/10";
-    }
+  const toggleFilter = (type: DrainEventType) => {
+    setFilters((prev) => ({ ...prev, [type]: !prev[type] }));
   };
 
-  const getEventLabel = (type: DrainEvent["type"]) => {
-    switch (type) {
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+
+  const hasActiveFilters =
+    activeFilterCount < 4 || sortOrder !== "newest" || searchQuery !== "";
+
+  const resetFilters = () => {
+    setFilters({
+      "vercel-log": true,
+      "vercel-trace": true,
+      "vercel-analytics": true,
+      "vercel-speed": true,
+    });
+    setSortOrder("newest");
+    setSearchQuery("");
+  };
+
+  const matchesSearch = (event: EventWithId, query: string): boolean => {
+    if (!query.trim()) return true;
+    const lowerQuery = query.toLowerCase();
+    const jsonString = JSON.stringify(event.data).toLowerCase();
+    return jsonString.includes(lowerQuery);
+  };
+
+  const filteredAndSortedEvents = useMemo(() => {
+    const filtered = events.filter(
+      (e) => filters[e.type] && matchesSearch(e, searchQuery)
+    );
+    return sortOrder === "newest" ? filtered : [...filtered].reverse();
+  }, [events, filters, sortOrder, searchQuery]);
+
+  const renderEvent = (event: EventWithId) => {
+    switch (event.type) {
       case "vercel-log":
-        return "Log";
+        return (
+          <LogEntry
+            key={event.id}
+            data={event.data as LogDrainEntry[]}
+            receivedAt={event.receivedAt}
+          />
+        );
       case "vercel-trace":
-        return "Trace";
+        return (
+          <Trace
+            key={event.id}
+            data={event.data as Traces}
+            receivedAt={event.receivedAt}
+          />
+        );
       case "vercel-analytics":
-        return "Analytics";
+        return (
+          <WebAnalytics
+            key={event.id}
+            data={event.data as WebAnalyticsEvent[]}
+            receivedAt={event.receivedAt}
+          />
+        );
       case "vercel-speed":
-        return "Speed Insights";
+        return (
+          <SpeedInsight
+            key={event.id}
+            data={event.data as SpeedInsightsMetric[]}
+            receivedAt={event.receivedAt}
+          />
+        );
       default:
-        return "Unknown";
+        return null;
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">Vercel Log Drain Viewer</h1>
-        <div className="flex items-center gap-4 text-sm">
+    <>
+      <div className="min-h-screen 2xl:max-w-3/4 mx-auto p-4">
+        <header className="mb-6 flex flex-row justify-between">
+          <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
+            Vercel Log Drain Viewer
+          </h1>
+          <ThemeToggle />
+        </header>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
           <div className="flex items-center gap-2">
             <div
               className={`w-2 h-2 rounded-full ${
@@ -100,43 +200,116 @@ export default function Home() {
             />
             <span>{connected ? "Connected" : "Disconnected"}</span>
           </div>
-          <span className="text-zinc-500">Events: {events.length}</span>
+          <span className="text-muted-foreground">
+            Showing {filteredAndSortedEvents.length} of {events.length}
+          </span>
           {error && <span className="text-yellow-500">{error}</span>}
-        </div>
-      </header>
 
-      <main className="space-y-4">
-        {events.length === 0 ? (
-          <div className="text-center py-12 text-zinc-500">
-            <p>No events received yet.</p>
-            <p className="text-sm mt-2">
-              POST data to /api/drains/logs, /api/drains/traces,
-              /api/drains/analytics, or /api/drains/speed-insights
-            </p>
-          </div>
-        ) : (
-          events.map((event) => (
-            <div
-              key={event.id}
-              className={`border-l-4 rounded-r-lg p-4 ${getEventColor(
-                event.type
-              )}`}
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <span className="font-semibold">
-                  {getEventLabel(event.type)}
-                </span>
-                <span className="text-xs text-zinc-500">
-                  {new Date(event.receivedAt).toLocaleTimeString()}
-                </span>
-              </div>
-              <pre className="text-xs overflow-x-auto whitespace-pre-wrap break-all bg-zinc-900/50 p-3 rounded">
-                {JSON.stringify(event.data, null, 2)}
-              </pre>
+          <div className="flex items-center gap-2 ml-auto">
+            {/* Reset Button */}
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                <RotateCcw className="w-4 h-4" />
+                Reset
+              </Button>
+            )}
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-8 pr-8 h-8 w-40 sm:w-56"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          ))
-        )}
-      </main>
-    </div>
+
+            {/* Filter Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Filter className="w-4 h-4" />
+                  Filter
+                  {activeFilterCount < 4 && (
+                    <span className="ml-1 text-muted-foreground">
+                      ({activeFilterCount})
+                    </span>
+                  )}
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Event Types</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {(Object.keys(EVENT_TYPE_LABELS) as DrainEventType[]).map(
+                  (type) => (
+                    <DropdownMenuCheckboxItem
+                      key={type}
+                      checked={filters[type]}
+                      onCheckedChange={() => toggleFilter(type)}
+                    >
+                      {EVENT_TYPE_LABELS[type]}
+                    </DropdownMenuCheckboxItem>
+                  )
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Sort Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <ArrowUpDown className="w-4 h-4" />
+                  {sortOrder === "newest" ? "Newest" : "Oldest"}
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Sort Order</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup
+                  value={sortOrder}
+                  onValueChange={(v) => setSortOrder(v as SortOrder)}
+                >
+                  <DropdownMenuRadioItem value="newest">
+                    Newest First
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="oldest">
+                    Oldest First
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+
+        <main className="space-y-2">
+          {events.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <p>No events received yet.</p>
+              <p className="text-sm mt-2">
+                POST data to /api/drains/logs, /api/drains/traces,
+                /api/drains/analytics, or /api/drains/speed-insights
+              </p>
+            </div>
+          ) : filteredAndSortedEvents.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <p>No events match the current filter.</p>
+            </div>
+          ) : (
+            filteredAndSortedEvents.map(renderEvent)
+          )}
+        </main>
+      </div>
+    </>
   );
 }

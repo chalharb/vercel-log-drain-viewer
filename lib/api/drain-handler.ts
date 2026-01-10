@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { publishDrainEvent, DrainEventType } from "./event-bus";
+import { verifyRequest } from "./verify-signature";
 
 interface DrainHandlerOptions {
   eventType: DrainEventType;
@@ -38,8 +39,19 @@ export function createDrainHandler(options: DrainHandlerOptions) {
         }
       }
 
+      // Read body as text first for signature verification
+      const body = await request.text();
+
+      // Verify signature before processing
+      const verification = verifyRequest(body, request.headers);
+      if (!verification.verified) {
+        return NextResponse.json(
+          { success: false, message: verification.error },
+          { status: 401 }
+        );
+      }
+
       if (mode === "batch") {
-        const body = await request.text();
         const items = parseRequestBody(body, contentType);
         const validated = items.filter((item) => schema.safeParse(item).success);
 
@@ -49,8 +61,8 @@ export function createDrainHandler(options: DrainHandlerOptions) {
 
         return NextResponse.json({ success: validated.length > 0, receivedAt });
       } else {
-        const body = await request.json();
-        const result = schema.safeParse(body);
+        const parsed = JSON.parse(body);
+        const result = schema.safeParse(parsed);
 
         if (result.success) {
           publishDrainEvent(eventType, result.data);
