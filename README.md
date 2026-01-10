@@ -2,6 +2,8 @@
 
 A real-time viewer for Vercel Log Drains. Receive and display logs, traces, web analytics, and speed insights from your Vercel deployments via Server-Sent Events (SSE).
 
+![App Demo](./public/demo.png)
+
 ## Features
 
 - **Real-time streaming** - Events appear instantly via SSE
