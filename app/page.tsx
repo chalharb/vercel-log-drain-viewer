@@ -11,6 +11,7 @@ import {
   GithubIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DemoButton } from "@/components/demo-button";
 import { LogEntry } from "@/components/drains/log-entry";
 import { Trace } from "@/components/drains/trace";
 import { WebAnalytics } from "@/components/drains/web-analytics";
@@ -218,6 +219,8 @@ export default function Home() {
           {error && <span className="text-yellow-500">{error}</span>}
 
           <div className="flex items-center gap-2 ml-auto">
+            {/* Demo Button */}
+            <DemoButton />
             {/* Reset Button */}
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={resetFilters}>
