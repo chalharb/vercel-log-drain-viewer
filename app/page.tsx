@@ -8,6 +8,7 @@ import {
   Search,
   X,
   RotateCcw,
+  GithubIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogEntry } from "@/components/drains/log-entry";
@@ -188,7 +189,18 @@ export default function Home() {
           <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
             Vercel Log Drain Viewer
           </h1>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="outline" asChild>
+              <a
+                href="https://github.com/chalharb/vercel-log-drain-viewer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <GithubIcon />
+              </a>
+            </Button>
+          </div>
         </header>
 
         <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
