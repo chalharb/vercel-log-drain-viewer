@@ -68,6 +68,13 @@ In production, requests are authenticated using a custom token header.
 
 In development mode (`NODE_ENV=development`), authentication is automatically skipped.
 
+## Deployment to Vercel
+
+After deployment, configure your Vercel projects to send log data by adding Log Drains that point to the appropriate API endpoints. Include the custom header `x-drain-token` with your token value for authentication.
+
+> [!IMPORTANT]
+> To use Log Drains in Vercel you must have a Pro or Enterprise Subscription.
+
 ## Local Testing
 
 ### Using the Postman Collection
