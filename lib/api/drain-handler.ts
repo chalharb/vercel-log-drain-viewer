@@ -46,6 +46,7 @@ export function createDrainHandler(options: DrainHandlerOptions) {
   const { eventType, schema, mode, rejectContentTypes = [] } = options;
 
   return async function POST(request: NextRequest) {
+    console.log(`[${eventType}] Received drain request`);
     const receivedAt = Date.now();
 
     try {

@@ -55,24 +55,34 @@ export async function POST(request: NextRequest) {
       // Send all demo data sequentially with delays
       const results = [];
 
-      for (const config of Object.values(DEMO_CONFIGS)) {
+      for (const [key, config] of Object.entries(DEMO_CONFIGS)) {
         try {
+          console.log(`[Demo] Sending ${key} to ${config.endpoint}`);
+
           const response = await fetch(`${baseUrl}${config.endpoint}`, {
             method: "POST",
             headers,
             body: JSON.stringify(config.data),
           });
 
+          const responseData = await response.json().catch(() => ({}));
+
+          console.log(`[Demo] ${key} response:`, response.status, responseData);
+
           results.push({
+            type: key,
             endpoint: config.endpoint,
             status: response.status,
             success: response.ok,
+            data: responseData,
           });
 
-          // Add a small delay between requests
-          await new Promise((resolve) => setTimeout(resolve, 300));
+          // Add a delay between requests
+          await new Promise((resolve) => setTimeout(resolve, 500));
         } catch (error) {
+          console.error(`[Demo] Error sending ${key}:`, error);
           results.push({
+            type: key,
             endpoint: config.endpoint,
             status: 500,
             success: false,
@@ -80,6 +90,8 @@ export async function POST(request: NextRequest) {
           });
         }
       }
+
+      console.log("[Demo] All results:", results);
 
       return NextResponse.json({
         success: results.every((r) => r.success),

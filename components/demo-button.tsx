@@ -27,6 +27,8 @@ export function DemoButton() {
   const sendDemo = async (type: DemoType) => {
     setLoading(true);
     try {
+      console.log(`[Demo Button] Sending ${type} demo data...`);
+
       const response = await fetch("/api/demo", {
         method: "POST",
         headers: {
@@ -35,8 +37,13 @@ export function DemoButton() {
         body: JSON.stringify({ type }),
       });
 
+      const result = await response.json();
+      console.log(`[Demo Button] Response:`, result);
+
       if (!response.ok) {
-        console.error("Failed to send demo data:", await response.text());
+        console.error("Failed to send demo data:", result);
+      } else {
+        console.log("Demo data sent successfully:", result);
       }
     } catch (error) {
       console.error("Failed to send demo data:", error);
