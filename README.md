@@ -1,5 +1,7 @@
 # Vercel Log Drain Viewer
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchalharb%2Fvercel-log-drain-viewer&env=DRAIN_TOKEN&project-name=vercel-log-drain-viewer&repository-name=vercel-log-drain-viewer&demo-title=Vercel%20Log%20Drain%20Viewer&demo-description=A%20real%20time%20tool%20to%20monitor%20Log%20Drains%20from%20Vercel&demo-url=https%3A%2F%2Fvercel-log-drain-viewer.vercel.app&demo-image=https%3A%2F%2Fvercel-log-drain-viewer.vercel.app%2Fdemo.png&skippable-integrations=1)
+
 A real-time viewer for Vercel Log Drains. Receive and display logs, traces, web analytics, and speed insights from your Vercel deployments via Server-Sent Events (SSE).
 
 ![App Demo](./public/demo.png)
