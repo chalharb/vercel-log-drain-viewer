@@ -1,53 +1,16 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import type { SpeedInsightsMetric } from "@/lib/types/speed-insights";
-import {
-  DrainContainer,
-  ItemContainer,
-  FieldGrid,
-  ItemTrigger,
-} from "./shared";
+import { DrainContainer } from "@/components/helpers/drain-container";
+import { ItemContainer, ItemTrigger } from "@/components/helpers/item";
+import { FieldGrid } from "../helpers/data-grid";
+import { createField, type Field } from "@/lib/utils";
 import { formatTimestamp } from "@/lib/utils";
+import type { SpeedInsightsMetric } from "@/lib/types/speed-insights";
 
 interface SpeedInsightProps {
   data: SpeedInsightsMetric[];
   receivedAt: number;
-}
-
-function getFields(metric: SpeedInsightsMetric) {
-  return [
-    { label: "Schema", value: metric.schema },
-    { label: "Timestamp", value: metric.timestamp },
-    { label: "Metric Type", value: metric.metricType },
-    { label: "Value", value: metric.value },
-    { label: "Project ID", value: metric.projectId },
-    { label: "Owner ID", value: metric.ownerId },
-    { label: "Device ID", value: metric.deviceId },
-    { label: "Origin", value: metric.origin },
-    { label: "Path", value: metric.path },
-    { label: "Route", value: metric.route },
-    { label: "Country", value: metric.country },
-    { label: "Region", value: metric.region },
-    { label: "City", value: metric.city },
-    { label: "OS Name", value: metric.osName },
-    { label: "OS Version", value: metric.osVersion },
-    { label: "Device Type", value: metric.deviceType },
-    { label: "Device Brand", value: metric.deviceBrand },
-    { label: "Connection Speed", value: metric.connectionSpeed },
-    { label: "Client Name", value: metric.clientName },
-    { label: "Client Type", value: metric.clientType },
-    { label: "Client Version", value: metric.clientVersion },
-    { label: "Browser Engine", value: metric.browserEngine },
-    { label: "Engine Version", value: metric.browserEngineVersion },
-    { label: "Script Version", value: metric.scriptVersion },
-    { label: "SDK Name", value: metric.sdkName },
-    { label: "SDK Version", value: metric.sdkVersion },
-    { label: "Environment", value: metric.vercelEnvironment },
-    { label: "Vercel URL", value: metric.vercelUrl },
-    { label: "Deployment ID", value: metric.deploymentId },
-    { label: "Attribution", value: metric.attribution },
-  ];
 }
 
 function formatMetricValue(type: string, value: number): string {
@@ -63,6 +26,58 @@ function formatMetricValue(type: string, value: number): string {
     default:
       return String(value);
   }
+}
+
+function getSpeedInsightFields(metric: SpeedInsightsMetric): Field[] {
+  return [
+    // Core fields
+    createField("Schema", metric.schema),
+    createField("Timestamp", metric.timestamp),
+    createField("Metric Type", metric.metricType),
+    createField("Value", metric.value),
+
+    // Project info
+    createField("Project ID", metric.projectId),
+    createField("Owner ID", metric.ownerId),
+    createField("Device ID", metric.deviceId),
+
+    // Location
+    createField("Origin", metric.origin),
+    createField("Path", metric.path),
+    createField("Route", metric.route),
+
+    // Geo
+    createField("Country", metric.country),
+    createField("Region", metric.region),
+    createField("City", metric.city),
+
+    // Device/OS
+    createField("OS Name", metric.osName),
+    createField("OS Version", metric.osVersion),
+    createField("Device Type", metric.deviceType),
+    createField("Device Brand", metric.deviceBrand),
+
+    // Browser/Client
+    createField("Client Name", metric.clientName),
+    createField("Client Type", metric.clientType),
+    createField("Client Version", metric.clientVersion),
+    createField("Browser Engine", metric.browserEngine),
+    createField("Engine Version", metric.browserEngineVersion),
+
+    // Network
+    createField("Connection Speed", metric.connectionSpeed),
+
+    // SDK
+    createField("Script Version", metric.scriptVersion),
+    createField("SDK Name", metric.sdkName),
+    createField("SDK Version", metric.sdkVersion),
+
+    // Vercel
+    createField("Environment", metric.vercelEnvironment),
+    createField("Vercel URL", metric.vercelUrl),
+    createField("Deployment ID", metric.deploymentId),
+    createField("Attribution", metric.attribution),
+  ];
 }
 
 function SpeedInsightItem({
@@ -89,7 +104,7 @@ function SpeedInsightItem({
 
   return (
     <ItemContainer trigger={trigger} data={metric} defaultOpen={defaultOpen}>
-      <FieldGrid fields={getFields(metric)} />
+      <FieldGrid fields={getSpeedInsightFields(metric)} />
     </ItemContainer>
   );
 }

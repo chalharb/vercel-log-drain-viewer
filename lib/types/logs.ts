@@ -5,7 +5,6 @@ import { z } from "zod";
  * Based on: https://vercel.com/docs/drains/reference/logs
  */
 
-// Log source types
 export const LogSourceSchema = z.enum([
   "static",
   "lambda",
@@ -16,16 +15,10 @@ export const LogSourceSchema = z.enum([
   "redirect",
 ]);
 
-// Log severity levels
 export const LogLevelSchema = z.enum(["info", "warning", "error", "fatal"]);
-
-// Deployment environment
 export const EnvironmentSchema = z.enum(["production", "preview"]);
-
-// Edge runtime type
 export const EdgeTypeSchema = z.enum(["edge-function", "middleware"]);
 
-// Log output type
 export const LogOutputTypeSchema = z.enum([
   "command",
   "stdout",
@@ -41,7 +34,6 @@ export const LogOutputTypeSchema = z.enum([
   "fatal",
 ]);
 
-// Proxy cache status
 export const ProxyVercelCacheSchema = z.enum([
   "MISS",
   "HIT",
@@ -51,7 +43,6 @@ export const ProxyVercelCacheSchema = z.enum([
   "REVALIDATED",
 ]);
 
-// Firewall action
 export const ProxyWafActionSchema = z.enum([
   "log",
   "challenge",
@@ -60,7 +51,6 @@ export const ProxyWafActionSchema = z.enum([
   "rate_limit",
 ]);
 
-// Path type for how the request was served
 export const ProxyPathTypeSchema = z.enum([
   "func",
   "prerender",
@@ -76,18 +66,15 @@ export const ProxyPathTypeSchema = z.enum([
   "api",
 ]);
 
-/**
- * Proxy object containing information about proxy requests
- * All fields except the marked ones are optional
- */
 export const ProxySchema = z.object({
-  // Required fields when proxy object is present
+  // Required fields
   timestamp: z.number(),
   method: z.string(),
   host: z.string(),
   path: z.string(),
   userAgent: z.array(z.string()),
   region: z.string(),
+
   // Optional fields
   referer: z.string().optional(),
   statusCode: z.number().optional(),
@@ -104,10 +91,6 @@ export const ProxySchema = z.object({
   wafRuleId: z.string().optional(),
 });
 
-/**
- * Log Drain Entry Schema
- * Follows Vercel's log drain schema specification
- */
 export const LogDrainEntrySchema = z.object({
   // Required fields
   id: z.string(),
@@ -118,7 +101,7 @@ export const LogDrainEntrySchema = z.object({
   projectId: z.string(),
   level: LogLevelSchema,
 
-  // Optional fields
+  // Optional fields - core
   message: z.string().optional(),
   buildId: z.string().optional(),
   entrypoint: z.string().optional(),
@@ -129,13 +112,15 @@ export const LogDrainEntrySchema = z.object({
   requestId: z.string().optional(),
   environment: EnvironmentSchema.optional(),
   branch: z.string().optional(),
-  ja3Digest: z.string().optional(),
-  ja4Digest: z.string().optional(),
-  edgeType: EdgeTypeSchema.optional(),
   projectName: z.string().optional(),
   executionRegion: z.string().optional(),
 
-  // Trace correlation fields
+  // Optional fields - security
+  ja3Digest: z.string().optional(),
+  ja4Digest: z.string().optional(),
+  edgeType: EdgeTypeSchema.optional(),
+
+  // Optional fields - trace correlation
   traceId: z.string().optional(),
   spanId: z.string().optional(),
   "trace.id": z.string().optional(),
@@ -145,10 +130,6 @@ export const LogDrainEntrySchema = z.object({
   proxy: ProxySchema.optional(),
 });
 
-// Batch of log entries (JSON format)
-export const LogDrainEntriesBatchSchema = z.array(LogDrainEntrySchema);
-
-// Type exports
 export type LogSource = z.infer<typeof LogSourceSchema>;
 export type LogLevel = z.infer<typeof LogLevelSchema>;
 export type Environment = z.infer<typeof EnvironmentSchema>;
@@ -159,4 +140,3 @@ export type ProxyWafAction = z.infer<typeof ProxyWafActionSchema>;
 export type ProxyPathType = z.infer<typeof ProxyPathTypeSchema>;
 export type Proxy = z.infer<typeof ProxySchema>;
 export type LogDrainEntry = z.infer<typeof LogDrainEntrySchema>;
-export type LogDrainEntriesBatch = z.infer<typeof LogDrainEntriesBatchSchema>;

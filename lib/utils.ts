@@ -14,3 +14,21 @@ export function formatTimestamp(timestamp: string | number | Date): string {
     timeZoneName: "short",
   });
 }
+
+export interface Field {
+  label: string;
+  value?: string | number | null;
+}
+
+export function createField(
+  label: string,
+  value?: string | number | null
+): Field {
+  return { label, value };
+}
+
+export function filterDefinedFields(fields: Field[]): Field[] {
+  return fields.filter(
+    (f) => f.value !== undefined && f.value !== null && f.value !== ""
+  );
+}

@@ -5,13 +5,8 @@ import { z } from "zod";
  * Based on: https://vercel.com/docs/drains/reference/analytics
  */
 
-// Analytics event types
 export const AnalyticsEventTypeSchema = z.enum(["pageview", "event"]);
 
-/**
- * Web Analytics Event Schema
- * Follows Vercel's web analytics drain specification
- */
 export const WebAnalyticsEventSchema = z.object({
   // Required fields
   schema: z.string(),
@@ -29,7 +24,7 @@ export const WebAnalyticsEventSchema = z.object({
   eventName: z.string().optional(),
   eventData: z.string().optional(),
 
-  // Optional fields - referrer and routing
+  // Optional fields - routing
   referrer: z.string().optional(),
   queryParams: z.string().optional(),
   route: z.string().optional(),
@@ -39,21 +34,23 @@ export const WebAnalyticsEventSchema = z.object({
   region: z.string().optional(),
   city: z.string().optional(),
 
-  // Optional fields - device/client info
+  // Optional fields - OS
   osName: z.string().optional(),
   osVersion: z.string().optional(),
+
+  // Optional fields - client/browser
   clientName: z.string().optional(),
   clientType: z.string().optional(),
   clientVersion: z.string().optional(),
+  browserEngine: z.string().optional(),
+  browserEngineVersion: z.string().optional(),
+
+  // Optional fields - device
   deviceType: z.string().optional(),
   deviceBrand: z.string().optional(),
   deviceModel: z.string().optional(),
 
-  // Optional fields - browser info
-  browserEngine: z.string().optional(),
-  browserEngineVersion: z.string().optional(),
-
-  // Optional fields - SDK info
+  // Optional fields - SDK
   sdkVersion: z.string().optional(),
   sdkName: z.string().optional(),
   sdkVersionFull: z.string().optional(),
@@ -65,12 +62,5 @@ export const WebAnalyticsEventSchema = z.object({
   deployment: z.string().optional(),
 });
 
-// Batch of web analytics events (JSON format)
-export const WebAnalyticsEventsBatchSchema = z.array(WebAnalyticsEventSchema);
-
-// Type exports
 export type AnalyticsEventType = z.infer<typeof AnalyticsEventTypeSchema>;
 export type WebAnalyticsEvent = z.infer<typeof WebAnalyticsEventSchema>;
-export type WebAnalyticsEventsBatch = z.infer<
-  typeof WebAnalyticsEventsBatchSchema
->;

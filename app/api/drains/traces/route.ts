@@ -5,6 +5,13 @@ import { verifyRequest } from "@/lib/api/verify-signature";
 
 export const runtime = "nodejs";
 
+interface TraceResponse {
+  success: boolean;
+  receivedAt: number;
+  message?: string;
+  errors?: unknown[];
+}
+
 /**
  * Decode protobuf traces using the generated OTLP protobuf definitions
  */
@@ -29,6 +36,11 @@ async function decodeProtobuf(buffer: ArrayBuffer): Promise<unknown> {
   });
 }
 
+/**
+ * POST /api/drains/traces
+ * Accepts trace data in both JSON and Protobuf formats
+ * Follows OpenTelemetry Protocol (OTLP) specification
+ */
 export async function POST(request: NextRequest) {
   const receivedAt = Date.now();
 
@@ -38,8 +50,16 @@ export async function POST(request: NextRequest) {
       contentType.includes("application/x-protobuf") ||
       contentType.includes("application/protobuf");
 
-    // Read raw body for signature verification
+    // Read raw body
     const buffer = await request.arrayBuffer();
+
+    if (buffer.byteLength === 0) {
+      return NextResponse.json<TraceResponse>(
+        { success: false, message: "Request body is empty", receivedAt },
+        { status: 400 }
+      );
+    }
+
     const bodyText = isProtobuf
       ? Buffer.from(buffer).toString("binary")
       : new TextDecoder().decode(buffer);
@@ -47,8 +67,12 @@ export async function POST(request: NextRequest) {
     // Verify signature before processing
     const verification = verifyRequest(bodyText, request.headers);
     if (!verification.verified) {
-      return NextResponse.json(
-        { success: false, message: verification.error },
+      return NextResponse.json<TraceResponse>(
+        {
+          success: false,
+          message: verification.error || "Authentication failed",
+          receivedAt,
+        },
         { status: 401 }
       );
     }
@@ -67,25 +91,34 @@ export async function POST(request: NextRequest) {
 
     if (result.success) {
       publishDrainEvent("vercel-trace", result.data);
-      return NextResponse.json({ success: true, receivedAt });
+      return NextResponse.json<TraceResponse>({
+        success: true,
+        receivedAt,
+      });
     }
 
-    console.error("Trace validation failed:", result.error.issues);
-    return NextResponse.json(
+    console.error("[vercel-trace] Validation failed:", result.error.issues);
+    return NextResponse.json<TraceResponse>(
       {
         success: false,
-        message: "Validation failed",
+        message: "Trace validation failed",
         errors: result.error.issues,
+        receivedAt,
       },
       { status: 400 }
     );
   } catch (error) {
-    console.error("Error processing trace drain:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: error instanceof Error ? error.message : "Invalid request",
-      },
+    console.error("[vercel-trace] Error processing drain:", error);
+
+    const message =
+      error instanceof SyntaxError
+        ? "Invalid data format"
+        : error instanceof Error
+        ? error.message
+        : "Invalid request";
+
+    return NextResponse.json<TraceResponse>(
+      { success: false, message, receivedAt },
       { status: 400 }
     );
   }

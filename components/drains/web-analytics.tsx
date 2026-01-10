@@ -1,58 +1,77 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import type { WebAnalyticsEvent } from "@/lib/types/web-analytics";
-import {
-  DrainContainer,
-  ItemContainer,
-  FieldGrid,
-  CountBadge,
-  ItemTrigger,
-} from "./shared";
+import { DrainContainer } from "@/components/helpers/drain-container";
+import { ItemContainer, ItemTrigger } from "@/components/helpers/item";
+import { CountBadge } from "../helpers/badges";
+import { FieldGrid } from "../helpers/data-grid";
+import { createField, type Field } from "@/lib/utils";
 import { formatTimestamp } from "@/lib/utils";
+import type { WebAnalyticsEvent } from "@/lib/types/web-analytics";
 
 interface WebAnalyticsProps {
   data: WebAnalyticsEvent[];
   receivedAt: number;
 }
 
-function getFields(event: WebAnalyticsEvent) {
+function getAnalyticsFields(event: WebAnalyticsEvent): Field[] {
   return [
-    { label: "Schema", value: event.schema },
-    { label: "Event Type", value: event.eventType },
-    { label: "Timestamp", value: event.timestamp },
-    { label: "Project ID", value: event.projectId },
-    { label: "Owner ID", value: event.ownerId },
-    { label: "Data Source", value: event.dataSourceName },
-    { label: "Session ID", value: event.sessionId },
-    { label: "Device ID", value: event.deviceId },
-    { label: "Origin", value: event.origin },
-    { label: "Path", value: event.path },
-    { label: "Route", value: event.route },
-    { label: "Query Params", value: event.queryParams },
-    { label: "Referrer", value: event.referrer },
-    { label: "Event Name", value: event.eventName },
-    { label: "Event Data", value: event.eventData },
-    { label: "Flags", value: event.flags },
-    { label: "Country", value: event.country },
-    { label: "Region", value: event.region },
-    { label: "City", value: event.city },
-    { label: "OS Name", value: event.osName },
-    { label: "OS Version", value: event.osVersion },
-    { label: "Device Type", value: event.deviceType },
-    { label: "Device Brand", value: event.deviceBrand },
-    { label: "Device Model", value: event.deviceModel },
-    { label: "Client Name", value: event.clientName },
-    { label: "Client Type", value: event.clientType },
-    { label: "Client Version", value: event.clientVersion },
-    { label: "Browser Engine", value: event.browserEngine },
-    { label: "Engine Version", value: event.browserEngineVersion },
-    { label: "SDK Name", value: event.sdkName },
-    { label: "SDK Version", value: event.sdkVersion },
-    { label: "SDK Version Full", value: event.sdkVersionFull },
-    { label: "Environment", value: event.vercelEnvironment },
-    { label: "Vercel URL", value: event.vercelUrl },
-    { label: "Deployment", value: event.deployment },
+    // Core fields
+    createField("Schema", event.schema),
+    createField("Event Type", event.eventType),
+    createField("Timestamp", event.timestamp),
+
+    // Project info
+    createField("Project ID", event.projectId),
+    createField("Owner ID", event.ownerId),
+    createField("Data Source", event.dataSourceName),
+
+    // Session info
+    createField("Session ID", event.sessionId),
+    createField("Device ID", event.deviceId),
+
+    // Location
+    createField("Origin", event.origin),
+    createField("Path", event.path),
+    createField("Route", event.route),
+    createField("Query Params", event.queryParams),
+    createField("Referrer", event.referrer),
+
+    // Custom event data
+    createField("Event Name", event.eventName),
+    createField("Event Data", event.eventData),
+    createField("Flags", event.flags),
+
+    // Geo
+    createField("Country", event.country),
+    createField("Region", event.region),
+    createField("City", event.city),
+
+    // OS
+    createField("OS Name", event.osName),
+    createField("OS Version", event.osVersion),
+
+    // Device
+    createField("Device Type", event.deviceType),
+    createField("Device Brand", event.deviceBrand),
+    createField("Device Model", event.deviceModel),
+
+    // Client/Browser
+    createField("Client Name", event.clientName),
+    createField("Client Type", event.clientType),
+    createField("Client Version", event.clientVersion),
+    createField("Browser Engine", event.browserEngine),
+    createField("Engine Version", event.browserEngineVersion),
+
+    // SDK
+    createField("SDK Name", event.sdkName),
+    createField("SDK Version", event.sdkVersion),
+    createField("SDK Version Full", event.sdkVersionFull),
+
+    // Vercel
+    createField("Environment", event.vercelEnvironment),
+    createField("Vercel URL", event.vercelUrl),
+    createField("Deployment", event.deployment),
   ];
 }
 
@@ -84,7 +103,7 @@ function AnalyticsEventItem({
 
   return (
     <ItemContainer trigger={trigger} data={event} defaultOpen={defaultOpen}>
-      <FieldGrid fields={getFields(event)} />
+      <FieldGrid fields={getAnalyticsFields(event)} />
     </ItemContainer>
   );
 }

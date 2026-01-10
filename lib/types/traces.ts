@@ -6,10 +6,6 @@ import { z } from "zod";
  * Follows OpenTelemetry Protocol (OTLP) specification
  */
 
-/**
- * OTLP Attribute Value types
- * Per OTLP JSON mapping specification
- */
 export type AttributeValueJSON =
   | { stringValue: string }
   | { boolValue: boolean }
@@ -36,23 +32,20 @@ export const AttributeSchema = z.object({
   value: AttributeValueSchema,
 });
 
-/**
- * Resource attributes
- * Vercel adds vercel.project_id and vercel.deployment_id
- */
 export const ResourceSchema = z.object({
   attributes: z.array(AttributeSchema).optional().nullable(),
   droppedAttributesCount: z.number().optional().nullable(),
 });
 
-/**
- * Span Kind values (OTLP specification)
- * Supports multiple formats: lowercase strings, uppercase OTLP enum strings, or numeric values
- */
 export const SpanKindSchema = z.union([
-  // Lowercase string values (as seen in Vercel's examples)
-  z.enum(["unspecified", "internal", "server", "client", "producer", "consumer"]),
-  // OTLP JSON uppercase enum string values
+  z.enum([
+    "unspecified",
+    "internal",
+    "server",
+    "client",
+    "producer",
+    "consumer",
+  ]),
   z.enum([
     "SPAN_KIND_UNSPECIFIED",
     "SPAN_KIND_INTERNAL",
@@ -61,13 +54,15 @@ export const SpanKindSchema = z.union([
     "SPAN_KIND_PRODUCER",
     "SPAN_KIND_CONSUMER",
   ]),
-  // Numeric enum values (0-5)
   z.number().int().min(0).max(5),
 ]);
 
-/**
- * Span Event
- */
+export const SpanStatusCodeSchema = z.union([
+  z.enum(["unset", "ok", "error"]),
+  z.enum(["STATUS_CODE_UNSET", "STATUS_CODE_OK", "STATUS_CODE_ERROR"]),
+  z.number().int().min(0).max(2),
+]);
+
 export const SpanEventSchema = z.object({
   timeUnixNano: z.union([z.string(), z.number()]),
   name: z.string(),
@@ -75,9 +70,6 @@ export const SpanEventSchema = z.object({
   droppedAttributesCount: z.number().optional().nullable(),
 });
 
-/**
- * Span Link
- */
 export const SpanLinkSchema = z.object({
   traceId: z.string(),
   spanId: z.string(),
@@ -87,27 +79,11 @@ export const SpanLinkSchema = z.object({
   flags: z.number().optional().nullable(),
 });
 
-/**
- * Span Status Code (OTLP specification)
- * Supports multiple formats: lowercase strings, uppercase OTLP enum strings, or numeric values
- */
-export const SpanStatusCodeSchema = z.union([
-  // Lowercase string values (as seen in Vercel's examples)
-  z.enum(["unset", "ok", "error"]),
-  // OTLP JSON uppercase enum string values
-  z.enum(["STATUS_CODE_UNSET", "STATUS_CODE_OK", "STATUS_CODE_ERROR"]),
-  // Numeric enum values (0-2)
-  z.number().int().min(0).max(2),
-]);
-
 export const SpanStatusSchema = z.object({
   code: SpanStatusCodeSchema.optional(),
   message: z.string().optional(),
 });
 
-/**
- * Span Schema (OTLP specification)
- */
 export const SpanSchema = z.object({
   traceId: z.string(),
   spanId: z.string(),
@@ -127,9 +103,6 @@ export const SpanSchema = z.object({
   flags: z.number().optional().nullable(),
 });
 
-/**
- * Instrumentation Scope
- */
 export const ScopeSchema = z.object({
   name: z.string(),
   version: z.string().optional().nullable(),
@@ -137,36 +110,22 @@ export const ScopeSchema = z.object({
   droppedAttributesCount: z.number().optional().nullable(),
 });
 
-/**
- * Scope Spans container
- */
 export const ScopeSpansSchema = z.object({
   scope: ScopeSchema.optional().nullable(),
   spans: z.array(SpanSchema),
   schemaUrl: z.string().optional().nullable(),
 });
 
-/**
- * Resource Spans container
- */
 export const ResourceSpansSchema = z.object({
   resource: ResourceSchema.optional().nullable(),
   scopeSpans: z.array(ScopeSpansSchema),
   schemaUrl: z.string().optional().nullable(),
 });
 
-/**
- * Top-level OTLP traces payload
- * This is the format Vercel sends for trace drains
- */
 export const TracesSchema = z.object({
   resourceSpans: z.array(ResourceSpansSchema),
 });
 
-// Batch schema (for multiple trace payloads)
-export const TracesBatchSchema = z.array(TracesSchema);
-
-// Type exports
 export type AttributeValue = z.infer<typeof AttributeValueSchema>;
 export type Attribute = z.infer<typeof AttributeSchema>;
 export type Resource = z.infer<typeof ResourceSchema>;
@@ -180,12 +139,7 @@ export type Scope = z.infer<typeof ScopeSchema>;
 export type ScopeSpans = z.infer<typeof ScopeSpansSchema>;
 export type ResourceSpans = z.infer<typeof ResourceSpansSchema>;
 export type Traces = z.infer<typeof TracesSchema>;
-export type TracesBatch = z.infer<typeof TracesBatchSchema>;
 
-/**
- * Vercel-specific resource attribute keys
- * These are automatically added by Vercel to all traces
- */
 export const VERCEL_RESOURCE_ATTRIBUTES = {
   PROJECT_ID: "vercel.project_id",
   DEPLOYMENT_ID: "vercel.deployment_id",

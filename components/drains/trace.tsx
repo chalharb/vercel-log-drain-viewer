@@ -7,19 +7,21 @@ import type {
   ResourceSpans,
   Attribute,
 } from "@/lib/types/traces";
-import {
-  DrainContainer,
-  ItemContainer,
-  FieldGrid,
-  CountBadge,
-  ItemTrigger,
-} from "./shared";
+import { DrainContainer } from "@/components/helpers/drain-container";
+import { ItemContainer, ItemTrigger } from "@/components/helpers/item";
+import { CountBadge } from "../helpers/badges";
+import { FieldGrid } from "../helpers/data-grid";
+import { createField, type Field } from "@/lib/utils";
 import { formatTimestamp } from "@/lib/utils";
 
 interface TraceProps {
   data: Traces;
   receivedAt: number;
 }
+
+// ============================================================================
+// Utility Functions
+// ============================================================================
 
 function getAttributeValue(attr: Attribute): string {
   const v = attr.value;
@@ -45,44 +47,54 @@ function getDurationMs(start: string | number, end: string | number): string {
   return `${durationMs}ms`;
 }
 
-function getSpanFields(span: Span) {
+function getSpanFields(span: Span): Field[] {
   const baseFields = [
-    { label: "Trace ID", value: span.traceId },
-    { label: "Span ID", value: span.spanId },
-    { label: "Parent Span ID", value: span.parentSpanId },
-    { label: "Name", value: span.name },
-    { label: "Kind", value: String(span.kind) },
-    { label: "Start Time", value: formatNanos(span.startTimeUnixNano) },
-    { label: "End Time", value: formatNanos(span.endTimeUnixNano) },
-    {
-      label: "Duration",
-      value: getDurationMs(span.startTimeUnixNano, span.endTimeUnixNano),
-    },
-    {
-      label: "Status",
-      value: span.status?.code ? String(span.status.code) : undefined,
-    },
-    { label: "Status Message", value: span.status?.message },
-    { label: "Trace State", value: span.traceState },
-    {
-      label: "Events",
-      value: span.events?.length ? `${span.events.length} event(s)` : undefined,
-    },
-    {
-      label: "Links",
-      value: span.links?.length ? `${span.links.length} link(s)` : undefined,
-    },
+    // Core fields
+    createField("Trace ID", span.traceId),
+    createField("Span ID", span.spanId),
+    createField("Parent Span ID", span.parentSpanId),
+    createField("Name", span.name),
+    createField("Kind", String(span.kind)),
+
+    // Timing
+    createField("Start Time", formatNanos(span.startTimeUnixNano)),
+    createField("End Time", formatNanos(span.endTimeUnixNano)),
+    createField(
+      "Duration",
+      getDurationMs(span.startTimeUnixNano, span.endTimeUnixNano)
+    ),
+
+    // Status
+    createField(
+      "Status",
+      span.status?.code ? String(span.status.code) : undefined
+    ),
+    createField("Status Message", span.status?.message),
+
+    // Metadata
+    createField("Trace State", span.traceState),
+    createField(
+      "Events",
+      span.events?.length ? `${span.events.length} event(s)` : undefined
+    ),
+    createField(
+      "Links",
+      span.links?.length ? `${span.links.length} link(s)` : undefined
+    ),
   ];
 
   // Add attributes as fields
   const attrFields =
-    span.attributes?.map((attr) => ({
-      label: attr.key,
-      value: getAttributeValue(attr),
-    })) || [];
+    span.attributes?.map((attr) =>
+      createField(attr.key, getAttributeValue(attr))
+    ) || [];
 
   return [...baseFields, ...attrFields];
 }
+
+// ============================================================================
+// Component Implementations
+// ============================================================================
 
 function SpanItem({
   span,
@@ -92,14 +104,11 @@ function SpanItem({
   defaultOpen?: boolean;
 }) {
   const duration = getDurationMs(span.startTimeUnixNano, span.endTimeUnixNano);
+  const kind = String(span.kind || "internal");
 
   const trigger = (
     <ItemTrigger
-      primaryBadge={
-        <Badge className="bg-blue-600 text-white">
-          {String(span.kind || "internal")}
-        </Badge>
-      }
+      primaryBadge={<Badge className="bg-blue-600 text-white">{kind}</Badge>}
       title={span.name}
       secondaryBadge={
         <Badge className="bg-gray-500 text-white">{duration}</Badge>
@@ -141,7 +150,7 @@ function ResourceSpansItem({
       title={serviceNameValue}
       secondaryBadge={
         <Badge className="bg-gray-500 text-white">
-          {spanCount} span{spanCount !== 1 && "s"}
+          {spanCount} span{spanCount !== 1 ? "s" : ""}
         </Badge>
       }
       timestamp=""

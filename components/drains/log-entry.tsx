@@ -1,57 +1,68 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import type { LogDrainEntry } from "@/lib/types/logs";
-import {
-  DrainContainer,
-  ItemContainer,
-  FieldGrid,
-  CountBadge,
-  ItemTrigger,
-} from "./shared";
+import { DrainContainer } from "@/components/helpers/drain-container";
+import { ItemContainer, ItemTrigger } from "@/components/helpers/item";
+import { CountBadge } from "../helpers/badges";
+import { FieldGrid } from "../helpers/data-grid";
 import { formatTimestamp } from "@/lib/utils";
+import { createField, type Field } from "@/lib/utils";
+import type { LogDrainEntry } from "@/lib/types/logs";
 
 interface LogEntryProps {
   data: LogDrainEntry[];
   receivedAt: number;
 }
 
-function getFields(entry: LogDrainEntry) {
+function getLogFields(entry: LogDrainEntry): Field[] {
   return [
-    { label: "ID", value: entry.id },
-    { label: "Timestamp", value: entry.timestamp },
-    { label: "Level", value: entry.level },
-    { label: "Source", value: entry.source },
-    { label: "Message", value: entry.message },
-    { label: "Project ID", value: entry.projectId },
-    { label: "Project Name", value: entry.projectName },
-    { label: "Deployment ID", value: entry.deploymentId },
-    { label: "Build ID", value: entry.buildId },
-    { label: "Host", value: entry.host },
-    { label: "Path", value: entry.path },
-    { label: "Entrypoint", value: entry.entrypoint },
-    { label: "Destination", value: entry.destination },
-    { label: "Type", value: entry.type },
-    { label: "Status Code", value: entry.statusCode },
-    { label: "Request ID", value: entry.requestId },
-    { label: "Environment", value: entry.environment },
-    { label: "Branch", value: entry.branch },
-    { label: "Edge Type", value: entry.edgeType },
-    { label: "Execution Region", value: entry.executionRegion },
-    { label: "Trace ID", value: entry.traceId || entry["trace.id"] },
-    { label: "Span ID", value: entry.spanId || entry["span.id"] },
-    { label: "JA3 Digest", value: entry.ja3Digest },
-    { label: "JA4 Digest", value: entry.ja4Digest },
-    { label: "Proxy Method", value: entry.proxy?.method },
-    { label: "Proxy Host", value: entry.proxy?.host },
-    { label: "Proxy Path", value: entry.proxy?.path },
-    { label: "Proxy Status", value: entry.proxy?.statusCode },
-    { label: "Proxy Region", value: entry.proxy?.region },
-    { label: "Proxy Cache", value: entry.proxy?.vercelCache },
-    { label: "Proxy Path Type", value: entry.proxy?.pathType },
-    { label: "Client IP", value: entry.proxy?.clientIp },
-    { label: "WAF Action", value: entry.proxy?.wafAction },
-    { label: "WAF Rule ID", value: entry.proxy?.wafRuleId },
+    // Core fields
+    createField("ID", entry.id),
+    createField("Timestamp", entry.timestamp),
+    createField("Level", entry.level),
+    createField("Source", entry.source),
+    createField("Message", entry.message),
+
+    // Project info
+    createField("Project ID", entry.projectId),
+    createField("Project Name", entry.projectName),
+    createField("Deployment ID", entry.deploymentId),
+    createField("Build ID", entry.buildId),
+    createField("Environment", entry.environment),
+    createField("Branch", entry.branch),
+
+    // Request info
+    createField("Host", entry.host),
+    createField("Path", entry.path),
+    createField("Entrypoint", entry.entrypoint),
+    createField("Destination", entry.destination),
+    createField("Type", entry.type),
+    createField("Status Code", entry.statusCode),
+    createField("Request ID", entry.requestId),
+
+    // Execution info
+    createField("Edge Type", entry.edgeType),
+    createField("Execution Region", entry.executionRegion),
+
+    // Trace correlation
+    createField("Trace ID", entry.traceId || entry["trace.id"]),
+    createField("Span ID", entry.spanId || entry["span.id"]),
+
+    // Security
+    createField("JA3 Digest", entry.ja3Digest),
+    createField("JA4 Digest", entry.ja4Digest),
+
+    // Proxy fields
+    createField("Proxy Method", entry.proxy?.method),
+    createField("Proxy Host", entry.proxy?.host),
+    createField("Proxy Path", entry.proxy?.path),
+    createField("Proxy Status", entry.proxy?.statusCode),
+    createField("Proxy Region", entry.proxy?.region),
+    createField("Proxy Cache", entry.proxy?.vercelCache),
+    createField("Proxy Path Type", entry.proxy?.pathType),
+    createField("Client IP", entry.proxy?.clientIp),
+    createField("WAF Action", entry.proxy?.wafAction),
+    createField("WAF Rule ID", entry.proxy?.wafRuleId),
   ];
 }
 
@@ -63,13 +74,14 @@ function LogEntryItem({
   defaultOpen?: boolean;
 }) {
   const timestamp = formatTimestamp(entry.timestamp);
+  const title = entry.message || entry.path || entry.id;
 
   const trigger = (
     <ItemTrigger
       primaryBadge={
         <Badge className="bg-blue-600 text-white">{entry.level}</Badge>
       }
-      title={entry.message || entry.path || entry.id}
+      title={title}
       secondaryBadge={
         <Badge className="bg-gray-500 text-white">{entry.source}</Badge>
       }
@@ -79,7 +91,7 @@ function LogEntryItem({
 
   return (
     <ItemContainer trigger={trigger} data={entry} defaultOpen={defaultOpen}>
-      <FieldGrid fields={getFields(entry)} />
+      <FieldGrid fields={getLogFields(entry)} />
     </ItemContainer>
   );
 }
@@ -93,8 +105,12 @@ export function LogEntry({ data, receivedAt }: LogEntryProps) {
 
   const badges = (
     <>
-      {errors > 0 && <CountBadge count={errors} singular="Error" />}
-      {warnings > 0 && <CountBadge count={warnings} singular="Warning" />}
+      {errors > 0 && (
+        <CountBadge count={errors} singular="Error" variant="destructive" />
+      )}
+      {warnings > 0 && (
+        <CountBadge count={warnings} singular="Warning" variant="secondary" />
+      )}
       {info > 0 && <CountBadge count={info} singular="Info" />}
       {errors === 0 && warnings === 0 && info === 0 && (
         <CountBadge count={data.length} singular="Entry" plural="Entries" />
