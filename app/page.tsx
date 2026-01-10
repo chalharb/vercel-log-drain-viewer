@@ -73,40 +73,63 @@ export default function Home() {
 
   useEffect(() => {
     let mounted = true;
-    const eventSource = new EventSource("/api/sse");
+    let eventSource: EventSource | null = null;
+    let reconnectTimeout: NodeJS.Timeout | null = null;
 
-    eventSource.addEventListener("connected", () => {
-      if (mounted) {
-        setConnected(true);
-        setError(null);
-      }
-    });
-
-    eventSource.addEventListener("drain", (event) => {
+    const connect = () => {
       if (!mounted) return;
-      try {
-        const parsed = JSON.parse(event.data) as DrainEvent;
-        const eventWithId: EventWithId = {
-          ...parsed,
-          id: crypto.randomUUID(),
-          receivedAt: Date.now(),
-        };
-        setEvents((prev) => [eventWithId, ...prev].slice(0, 100));
-      } catch (e) {
-        console.error("Failed to parse SSE event:", e);
-      }
-    });
 
-    eventSource.onerror = () => {
-      if (mounted && eventSource.readyState !== EventSource.CONNECTING) {
-        setConnected(false);
-        setError("Connection lost. Reconnecting...");
-      }
+      eventSource = new EventSource("/api/sse");
+
+      eventSource.addEventListener("connected", () => {
+        if (mounted) {
+          setConnected(true);
+          setError(null);
+        }
+      });
+
+      eventSource.addEventListener("drain", (event) => {
+        if (!mounted) return;
+        try {
+          const parsed = JSON.parse(event.data) as DrainEvent;
+          const eventWithId: EventWithId = {
+            ...parsed,
+            id: crypto.randomUUID(),
+            receivedAt: Date.now(),
+          };
+          setEvents((prev) => [eventWithId, ...prev].slice(0, 100));
+        } catch (e) {
+          console.error("Failed to parse SSE event:", e);
+        }
+      });
+
+      // Handle server-initiated reconnect (before Vercel timeout)
+      eventSource.addEventListener("reconnect", () => {
+        if (!mounted) return;
+        eventSource?.close();
+        // Reconnect immediately
+        reconnectTimeout = setTimeout(connect, 100);
+      });
+
+      eventSource.onerror = () => {
+        if (!mounted) return;
+
+        if (eventSource?.readyState === EventSource.CLOSED) {
+          setConnected(false);
+          setError("Connection lost. Reconnecting...");
+          // EventSource will auto-reconnect, but let's ensure we reconnect
+          eventSource?.close();
+          reconnectTimeout = setTimeout(connect, 3000);
+        }
+      };
     };
+
+    connect();
 
     return () => {
       mounted = false;
-      eventSource.close();
+      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      eventSource?.close();
     };
   }, []);
 

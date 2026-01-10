@@ -1,97 +1,99 @@
 import { NextRequest, NextResponse } from "next/server";
-import { subscribe, DrainEvent } from "@/lib/api/event-bus";
+import { getEventsSince, getLatestEventId, DrainEvent } from "@/lib/api/event-bus";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const HEARTBEAT_INTERVAL = 15_000; // 15 seconds
-const RETRY_INTERVAL = 10_000; // 10 seconds
+const POLL_INTERVAL = 500; // Poll every 500ms
+const HEARTBEAT_INTERVAL = 15_000; // Send heartbeat every 15 seconds
+const MAX_DURATION = 55_000; // Close connection before Vercel's 60s timeout
 
 /**
  * GET /api/sse
  * Server-Sent Events endpoint for real-time drain event streaming
- * Clients connect here to receive validated drain events in real-time
+ * Uses polling internally to check for new events
  */
 export async function GET(request: NextRequest) {
   const encoder = new TextEncoder();
   let closed = false;
-  let unsubscribe: (() => void) | null = null;
-  let heartbeatTimer: NodeJS.Timeout | null = null;
-  let abortController: AbortController | null = null;
+  let lastEventId = getLatestEventId();
+  const startTime = Date.now();
+  let lastHeartbeat = Date.now();
 
   const cleanup = () => {
-    if (closed) return;
     closed = true;
-
-    if (heartbeatTimer) {
-      clearInterval(heartbeatTimer);
-      heartbeatTimer = null;
-    }
-
-    if (unsubscribe) {
-      unsubscribe();
-      unsubscribe = null;
-    }
-
-    if (abortController) {
-      abortController.abort();
-      abortController = null;
-    }
   };
 
-  // Create a readable stream for SSE
-  const stream = new ReadableStream({
-    start(controller) {
-      abortController = new AbortController();
+  // Listen for client disconnect
+  request.signal.addEventListener("abort", cleanup);
 
-      const safeEnqueue = (text: string): boolean => {
+  const stream = new ReadableStream({
+    async start(controller) {
+      const enqueue = (text: string): boolean => {
         if (closed) return false;
         try {
           controller.enqueue(encoder.encode(text));
           return true;
-        } catch (error) {
-          console.log("Error enqueueing text:", error);
+        } catch {
           cleanup();
           return false;
         }
       };
 
-      // Send initial connection message with retry configuration
-      safeEnqueue(`retry: ${RETRY_INTERVAL}\n`);
-      safeEnqueue(
+      // Send initial connection message
+      enqueue(`retry: 3000\n`);
+      enqueue(
         `event: connected\ndata: ${JSON.stringify({
           status: "connected",
           timestamp: Date.now(),
         })}\n\n`
       );
 
-      // Subscribe to drain events
-      unsubscribe = subscribe((event: DrainEvent) => {
-        if (closed) return;
-
-        const sseMessage = {
-          type: event.type,
-          data: event.data,
-        };
-
-        safeEnqueue(`event: drain\ndata: ${JSON.stringify(sseMessage)}\n\n`);
-      });
-
-      // Set up heartbeat to keep connection alive
-      heartbeatTimer = setInterval(() => {
-        if (!safeEnqueue(`:heartbeat ${Date.now()}\n\n`)) {
-          cleanup();
+      // Polling loop
+      while (!closed) {
+        // Check if we've exceeded max duration (Vercel timeout protection)
+        if (Date.now() - startTime > MAX_DURATION) {
+          // Send reconnect hint and close gracefully
+          enqueue(`event: reconnect\ndata: ${JSON.stringify({ reason: "timeout" })}\n\n`);
+          break;
         }
-      }, HEARTBEAT_INTERVAL);
 
-      request.signal.addEventListener("abort", () => {
-        cleanup();
-        try {
-          controller.close();
-        } catch (error) {
-          console.log("Error closing controller:", error);
+        // Check for new events
+        const newEvents = lastEventId
+          ? getEventsSince(lastEventId)
+          : getEventsSince(Date.now() - 1000); // Get recent events on first poll
+
+        for (const event of newEvents) {
+          const sseMessage = {
+            type: event.type,
+            data: event.data,
+          };
+
+          if (!enqueue(`event: drain\ndata: ${JSON.stringify(sseMessage)}\n\n`)) {
+            break;
+          }
+
+          lastEventId = event.id;
         }
-      });
+
+        // Send heartbeat if needed
+        if (Date.now() - lastHeartbeat > HEARTBEAT_INTERVAL) {
+          if (!enqueue(`:heartbeat ${Date.now()}\n\n`)) {
+            break;
+          }
+          lastHeartbeat = Date.now();
+        }
+
+        // Wait before next poll
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
+      }
+
+      // Close the stream
+      try {
+        controller.close();
+      } catch {
+        // Already closed
+      }
     },
 
     cancel() {
